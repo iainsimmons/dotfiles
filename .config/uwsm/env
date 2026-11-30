@@ -1,10 +1,5 @@
 # Changes require a restart to take effect.
 
-# Ensure Omarchy bins are in the path
-export OMARCHY_PATH=$HOME/.local/share/omarchy
-export PATH=$OMARCHY_PATH/bin:$PATH:$HOME/.local/bin
-export PATH=$OMARCHY_PATH/bin:$PATH
-
 # Set default terminal and editor
 source ~/.config/uwsm/default
 

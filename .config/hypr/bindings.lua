@@ -15,7 +15,6 @@
 -- Unbind Omarchy defaults.
 -- Note: hl.unbind is case-sensitive and must exactly match the default bind.
 hl.unbind("SUPER + SHIFT + A")
-hl.unbind("SUPER + CTRL + C")
 hl.unbind("SUPER + G")
 hl.unbind("SUPER + SHIFT + G")
 hl.unbind("SUPER + ALT + G")
@@ -93,7 +92,6 @@ o.bind("SUPER + CTRL + SHIFT + ALT + R", "RapidRAW", "omarchy-launch-or-focus Ra
 o.bind("SUPER + CTRL + SHIFT + ALT + T", "Steam", "omarchy-launch-or-focus steam")
 o.bind("SUPER + CTRL + SHIFT + ALT + BACKSLASH", "1Password", "uwsm app -- 1password")
 -- Clipboard history (commented out): cliphist + walker
--- o.bind("SUPER + CTRL + C", "Clipboard", "cliphist list | walker -m clipboard | cliphist decode | wl-copy")
 
 o.bind(
   "SUPER + CTRL + SHIFT + ALT + Y",
