@@ -1,0 +1,17 @@
+#!/bin/bash
+# Pick a random wallpaper from the current Omarchy theme's background directories.
+
+THEME_NAME=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+THEME_BACKGROUNDS="$HOME/.local/state/omarchy/current/theme/backgrounds/"
+USER_BACKGROUNDS="$HOME/.config/omarchy/backgrounds/$THEME_NAME/"
+
+mapfile -d '' -t backgrounds < <(
+  find -L "$USER_BACKGROUNDS" "$THEME_BACKGROUNDS" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
+       -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
+    -print0 2>/dev/null
+)
+
+(( ${#backgrounds[@]} == 0 )) && exit 0
+
+omarchy-theme-bg-set "${backgrounds[RANDOM % ${#backgrounds[@]}]}"
