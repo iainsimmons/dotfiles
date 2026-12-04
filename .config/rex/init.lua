@@ -69,7 +69,7 @@ local function window_action(name, title, program)
         window_label = program,
         layout = rex.layout.block({
           flavor = SHELL,
-          options = { command = { "/opt/homebrew/bin/" .. program }, cwd = pane_cwd(ctx) },
+          options = { command = { "/opt/homebrew/bin/fish", "-l", "-i", "-c", "exec " .. program }, cwd = pane_cwd(ctx) },
         }),
       })
       if err ~= nil then
