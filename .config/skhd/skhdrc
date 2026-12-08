@@ -106,15 +106,17 @@
 # ]
 
 # hyper keymaps to switch to apps
-hyper - return : open -a "kitty"
+hyper - return : open -a "rex"
 hyper - 1 : open -a "1Password"
 hyper - b : open -a "Microsoft Edge"
 hyper - c : open -a "Google Chrome"
 hyper - e : open -a "Finder"
 hyper - f : open -a "Figma"
+hyper - k : open -a "kitty"
 hyper - m : open -a "Spotify"
 hyper - o : open -a "Obsidian"
 hyper - p : open -a "Privileges"
+hyper - r : open -a "Rex"
 hyper - s : open -a "Slack"
 hyper - t : open -a "TickTick"
 
