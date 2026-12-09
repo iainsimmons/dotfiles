@@ -1,0 +1,47 @@
+#!/bin/sh
+# Open a command (or a shell, when none is given) in a new window of the
+# terminal this runs in: tmux, Rex, or kitty.
+#
+#   term-open [-n NAME] [-c DIR] [-- COMMAND [ARGS...]]
+
+set -e
+
+name=
+dir=$PWD
+while [ $# -gt 0 ]; do
+  case $1 in
+    -n) name=$2; shift 2 ;;
+    -c) dir=$2; shift 2 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+
+if [ -n "$TMUX" ]; then
+  set -- -c "$dir" -e "PATH=$PATH" ${name:+-n "$name"} -- "$@"
+  exec tmux new-window "$@"
+fi
+
+if [ -n "$REX_BLOCK" ]; then
+  rex=${REX_BIN_DIR:+$REX_BIN_DIR/}rex
+  if [ $# -gt 0 ]; then set -- -- env "PATH=$PATH" "$@"; fi
+  window=$("$rex" window new -s "$REX_BLOCK" -c "$dir" --json ${name:+"$name"} "$@" |
+    sed -n 's/.*"window_id": *"\([^"]*\)".*/\1/p')
+  session=$("$rex" block inspect "$REX_BLOCK" --json |
+    sed -n 's/.*"session_id": *"\([^"]*\)".*/\1/p' | head -n 1)
+  # A new window isn't shown until the app selects it, and the app may not
+  # know the window yet on the first try (same as window_action in rex/init.lua).
+  show() { "$rex" do session.select session_id="$session" window_id="$window" >/dev/null 2>&1; }
+  show || true
+  (sleep 0.3; show) &
+  exit 0
+fi
+
+if [ -n "$KITTY_WINDOW_ID" ]; then
+  set -- launch --type=tab --cwd="$dir" --env "PATH=$PATH" ${name:+--tab-title="$name"} "$@"
+  if [ -n "$KITTY_LISTEN_ON" ]; then set -- --to "$KITTY_LISTEN_ON" "$@"; fi
+  exec kitten @ "$@"
+fi
+
+echo "term-open: not running in tmux, Rex or kitty" >&2
+exit 1

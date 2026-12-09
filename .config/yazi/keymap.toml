@@ -1,7 +1,7 @@
 [[mgr.prepend_keymap]]
 on = "!"
-run = 'shell --orphan -- tmux new-window -c "%d"'
-desc = "Open shell here in new tmux window"
+run = 'shell --orphan -- term-open'
+desc = "Open shell here in new window"
 
 [[mgr.prepend_keymap]]
 on = ["M","s"]

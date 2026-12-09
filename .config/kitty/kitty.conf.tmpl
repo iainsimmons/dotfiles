@@ -163,4 +163,7 @@ map super+shift+period send_text all \x02$
 {% if os() != "macos" %}
 # Allow cwd lookup from global keybindings
 listen_on unix:${XDG_RUNTIME_DIR}/omarchy-kitty-{kitty_pid}
+{% else %}
+# Lets detached processes (yazi openers via term-open) reach kitty
+listen_on unix:/tmp/kitty-{kitty_pid}
 {% endif %}
