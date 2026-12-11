@@ -1,23 +1,3 @@
--- >>> rex-open: a picker for the files, folders, links, commands and SQL in a pane's output.
-require("rex_open").setup({
-  -- Alt+Cmd+O opens a picker: the focused pane's directory, then the files,
-  -- folders, links, commands and SQL in its output. Enter opens to the right,
-  -- Ctrl-T in a new tab, Ctrl-D below, and Ctrl-Y copies.
-  picker = {
-    -- A key, a list of keys, or false to leave it unbound.
-    key = "cmd+[KeyO]",
-    -- float: a popup over the window, and Enter opens to the right.
-    -- right, left, down, up or tab: the picker opens there, and so does Enter.
-    open = "float",
-    -- How a file opens. By default: in $VISUAL or $EDITOR at the line, or
-    -- read-only vim when neither is set. To choose, set view: $1 is the file
-    -- and $2 the line. Others: 'nvim -R "+${2:-1}" -- "$1"', 'hx "$1:${2:-1}"'.
-    -- view = 'vim -R "+${2:-1}" -- "$1"',
-    view = 'nvim "+${2:-1}" -- "$1"',
-  },
-})
--- <<< rex-open
-
 -- kitty cmd+ keybinds, ported from the tmux prefix sequences they sent
 local TERMINAL = "com.superlogical.terminal"
 local SHELL = "com.superlogical.terminal.shell"
@@ -102,39 +82,61 @@ window_action("lazygit_window", "Lazygit in New Window", "lazygit")
 window_action("yazi_window", "Yazi in New Window", "yazi")
 
 local SESH = os.getenv("HOME") .. "/.local/share/mise/installs/github-joshmedeski-sesh/latest/sesh"
-local REX_DIR = REX_CLI:match("^(.*)/[^/]*$")
+local SESH_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" .. REX_CLI:match("^(.*)/[^/]*$")
+
+local function run_sesh(ctx, args)
+  local r = rex.exec({ SESH, unpack(args) }, {
+    env = {
+      HOME = os.getenv("HOME"),
+      PATH = SESH_PATH,
+      REX_BLOCK = ctx.block_id or "rex",
+      SESH_REX_CLIENT = ctx.client_id or "",
+    },
+    timeout = 10,
+  })
+  if r == nil or not r.ok then
+    error(r and r.stderr or ("sesh " .. args[1] .. " failed"), 0)
+  end
+  return r.stdout
+end
+
+local function sesh_popup(ctx, args, bounds)
+  local view, err = rex.session.view({})
+  if not view then error(err, 0) end
+  local r
+  r, err = rex.session.new_layer({
+    window_id = view.active_window_id,
+    bounds = bounds,
+    focus = true,
+    layout = rex.layout.block({
+      flavor = SHELL,
+      options = {
+        command = { "env", "PATH=" .. SESH_PATH, "SESH_REX_CLIENT=" .. (ctx.client_id or ""), SESH, unpack(args) },
+        cwd = os.getenv("HOME"),
+      },
+    }),
+  })
+  if not r then error(err, 0) end
+end
 
 rex.action({
   name = "sesh_pick",
   title = "Sesh Picker",
   category = "Sessions",
   run = function(ctx)
-    local view, err = rex.session.view({})
-    if not view then
-      error(err, 0)
+    sesh_popup(ctx, { "picker" }, { 0.2, 0.15, 0.6, 0.55 })
+  end,
+})
+
+rex.action({
+  name = "sesh_url",
+  title = "Sesh Open URLs",
+  category = "Sessions",
+  run = function(ctx)
+    if run_sesh(ctx, { "url", "--list" }):match("^%s*$") then
+      error("No URLs in this pane", 0)
     end
-    local r
-    r, err = rex.session.new_layer({
-      window_id = view.active_window_id,
-      bounds = { 0.2, 0.15, 0.6, 0.55 },
-      focus = true,
-      layout = rex.layout.block({
-        flavor = SHELL,
-        options = {
-          command = {
-            "env",
-            "PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" .. REX_DIR,
-            "SESH_REX_CLIENT=" .. (ctx.client_id or ""),
-            SESH,
-            "picker",
-          },
-          cwd = os.getenv("HOME"),
-        },
-      }),
-    })
-    if not r then
-      error(err, 0)
-    end
+    sesh_popup(ctx, { "url" }, { 0.25, 0.1, 0.5, 0.8 })
   end,
 })
 
@@ -146,3 +148,4 @@ rex.bind("cmd+shift+b", "nvim_buffer_force_close")
 rex.bind("cmd+g", "lazygit_window")
 rex.bind("cmd+y", "yazi_window")
 rex.bind("cmd+j", "sesh_pick")
+rex.bind("cmd+[KeyO]", "sesh_url")
