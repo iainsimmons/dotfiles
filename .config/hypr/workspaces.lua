@@ -38,6 +38,7 @@ hl.workspace_rule({ workspace = "10", monitor = "HDMI-A-1", default = true })
 
 -- workspace-1 = browsers
 o.window("^(?i).*vivaldi.*", { workspace = "1" })
+o.window("^(?i).*chrome.*", { workspace = "1" })
 o.window("^(?i).*chromium.*", { workspace = "1" })
 o.window("^(?i).*youtube.*", { workspace = "1" })
 
@@ -51,7 +52,7 @@ o.window("^(?i).*ghostty.*", { workspace = "2" })
 o.window("^(?i).*obsidian.*", { workspace = "3" })
 
 -- workspace-4 = files
-o.window("^(?i).*nautilus.*", { workspace = "4" })
+o.window("^(?i).*folio.*", { workspace = "4" })
 o.window("^(?i).*yazi.*", { workspace = "4" })
 
 -- workspace-5 = communication

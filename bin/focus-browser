@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Focus the default browser's window when there is one, otherwise launch it.
+# The default browser and its window class come from the same desktop entry
+# that `omarchy-launch-browser` uses, so this follows `omarchy default browser`.
+
+# A URL (or any argument) means "open this", which the browser's own handoff
+# already delivers to the running window and focuses, so leave it alone.
+if (($# > 0)); then
+  exec omarchy-launch-browser "$@"
+fi
+
+entry=$(omarchy-cmd-default-browser) || exec omarchy-launch-browser
+
+IFS=: read -ra data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+exec_path=""
+wm_class=""
+for dir in "${data_dirs[@]}"; do
+  file="$dir/applications/$entry"
+  [[ -f $file ]] || continue
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    if [[ -z $exec_path && $line == Exec=* ]]; then
+      read -ra words <<<"${line#Exec=}"
+      exec_path=${words[0]}
+    elif [[ -z $wm_class && $line == StartupWMClass=* ]]; then
+      wm_class=${line#StartupWMClass=}
+    fi
+    [[ -n $exec_path && -n $wm_class ]] && break
+  done <"$file"
+  break
+done
+
+# StartupWMClass is the class the window actually announces; the binary name is
+# only a guess (Zen runs zen-bin but is class zen).
+pattern=${wm_class:-$(basename "${exec_path:-$entry}" .desktop)}
+pattern=${pattern%-stable}
+
+if [[ -n $pattern ]] && omarchy-hyprland-focus-app "$pattern"; then
+  exit 0
+fi
+
+exec omarchy-launch-browser

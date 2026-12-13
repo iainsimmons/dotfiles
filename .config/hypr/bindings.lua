@@ -82,9 +82,9 @@ hl.bind(
 )
 
 o.bind("SUPER + CTRL + SHIFT + ALT + RETURN", "Terminal", "omarchy-launch-or-focus kitty")
-o.bind("SUPER + CTRL + SHIFT + ALT + B", "Browser", { omarchy = "browser" })
+o.bind("SUPER + CTRL + SHIFT + ALT + B", "Browser", "~/bin/focus-browser")
 o.bind("SUPER + CTRL + SHIFT + ALT + D", "Discord", "omarchy-launch-or-focus discord")
-o.bind("SUPER + CTRL + SHIFT + ALT + E", "Files", "uwsm app -- nautilus --new-window")
+o.bind("SUPER + CTRL + SHIFT + ALT + E", "Files", { omarchy = "files" })
 o.bind("SUPER + CTRL + SHIFT + ALT + M", "Music", "uwsm app -- spotify")
 o.bind("SUPER + CTRL + SHIFT + ALT + N", "Neovim", "omarchy-launch-tui nvim")
 o.bind("SUPER + CTRL + SHIFT + ALT + O", "Obsidian", 'omarchy-launch-or-focus obsidian "uwsm-app -- obsidian"')
