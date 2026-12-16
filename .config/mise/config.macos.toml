@@ -38,7 +38,6 @@
 "noahgorstein/tap" = "https://github.com/noahgorstein/homebrew-tap.git"
 "noborus/tap" = "https://github.com/noborus/homebrew-tap.git"
 "westpoint-io/lazyrsync" = "https://github.com/westpoint-io/homebrew-lazyrsync.git"
-"abue-ammar/tinycast" = "https://github.com/abue-ammar/homebrew-tinycast.git"
 
 [bootstrap.packages]
 "brew:xz" = "latest"
@@ -150,12 +149,12 @@
 
 # Homebrew casks (macOS-only GUI apps and fonts).
 "brew-cask:1password-cli" = "latest"
-"brew-cask:abue-ammar/tinycast/tinycast" = "latest"
 "brew-cask:espanso" = "latest"
 "brew-cask:font-symbols-only-nerd-font" = "latest"
 "brew-cask:kitty" = "latest"
 "brew-cask:notunes" = "latest"
 "brew-cask:openmtp" = "latest"
+"brew-cask:tinycast" = "latest"
 
 [bootstrap.macos.dock]
 autohide_delay = 1000
