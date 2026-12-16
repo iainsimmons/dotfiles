@@ -102,7 +102,9 @@ end
 
 local function sesh_popup(ctx, args, bounds)
   local view, err = rex.session.view({})
-  if not view then error(err, 0) end
+  if not view then
+    error(err, 0)
+  end
   local r
   r, err = rex.session.new_layer({
     window_id = view.active_window_id,
@@ -112,11 +114,14 @@ local function sesh_popup(ctx, args, bounds)
       flavor = SHELL,
       options = {
         command = { "env", "PATH=" .. SESH_PATH, "SESH_REX_CLIENT=" .. (ctx.client_id or ""), SESH, unpack(args) },
+        shell = "none",
         cwd = os.getenv("HOME"),
       },
     }),
   })
-  if not r then error(err, 0) end
+  if not r then
+    error(err, 0)
+  end
 end
 
 rex.action({
@@ -140,6 +145,15 @@ rex.action({
   end,
 })
 
+rex.action({
+  name = "sesh_last",
+  title = "Sesh Last Session",
+  category = "Sessions",
+  run = function(ctx)
+    run_sesh(ctx, { "last" })
+  end,
+})
+
 rex.bind("cmd+shift+r", "client.config.reload")
 rex.bind("cmd+s", "nvim_save")
 rex.bind("cmd+p", "nvim_smart_picker")
@@ -149,3 +163,4 @@ rex.bind("cmd+g", "lazygit_window")
 rex.bind("cmd+y", "yazi_window")
 rex.bind("cmd+j", "sesh_pick")
 rex.bind("cmd+[KeyO]", "sesh_url")
+rex.bind("cmd+[KeyL]", "sesh_last")
