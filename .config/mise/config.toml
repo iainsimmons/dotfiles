@@ -115,6 +115,23 @@ if command -v yazi >/dev/null 2>&1 && command -v ya >/dev/null 2>&1 && \
   ya pkg install
 fi
 
+# peon-ping OpenCode adapter: install/refresh when peon-ping + opencode are present.
+# Not a mise dotfile because peon-ping owns/updates this plugin; see
+# https://github.com/PeonPing/peon-ping/blob/main/README.md#opencode-setup
+if command -v opencode >/dev/null 2>&1; then
+  peon_hook_dir=""
+  for d in "${CLAUDE_PEON_DIR:-}" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/peon-ping" "$HOME/.openpeon/hooks/peon-ping" "$HOME/.openclaw/hooks/peon-ping"; do
+    [ -n "$d" ] && [ -f "$d/peon.sh" ] && peon_hook_dir="$d" && break
+  done
+  if [ -n "$peon_hook_dir" ] && [ -f "$peon_hook_dir/adapters/opencode.sh" ]; then
+    echo "Installing peon-ping OpenCode adapter..."
+    bash "$peon_hook_dir/adapters/opencode.sh" || echo "peon-ping OpenCode adapter install failed (non-fatal)"
+  elif command -v peon >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
+    echo "Installing peon-ping OpenCode adapter..."
+    curl -fsSL https://raw.githubusercontent.com/PeonPing/peon-ping/main/adapters/opencode.sh | bash || echo "peon-ping OpenCode adapter install failed (non-fatal)"
+  fi
+fi
+
 # bat: Tokyo Night theme + rebuild cache.
 if command -v bat >/dev/null 2>&1 && ! bat --list-themes 2>/dev/null | grep -q tokyonight; then
   echo "Adding tokyonight bat theme..."

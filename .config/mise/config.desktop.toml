@@ -4,12 +4,9 @@
 
 [tools]
 
-[dotfiles]
-# peon-ping (opencode sound/hooks plugin): desktop only. The plugin source
-# lives at ~/dotfiles/.config/desktop/..., a path mise never syncs; it is
-# symlinked into the shared opencode plugins dir here so the MacBook never
-# sees it.
-"~/.config/opencode/plugins/peon-ping.ts" = { source = "../desktop/opencode/plugins/peon-ping.ts", mode = "symlink" }
+# peon-ping OpenCode plugin is installed/refreshed by [tasks.bootstrap] via the
+# official peon-ping adapter when peon-ping + opencode are present.
+# It is intentionally not managed as a mise dotfile (peon-ping owns updates).
 
 [bootstrap.packages]
 # Gaming on the desktop only (the MacBook does not get Steam).
